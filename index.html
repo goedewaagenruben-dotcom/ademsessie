@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#061a24">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ademsessie">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<title>Ademsessie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday ritual: calm, cold, focused
+   IDEA a frozen lake at dawn; the orb is your breath, a warm core inside ice
+   PICTURE a large breathing orb that swells and empties, a ring counting breaths, a timer while you hold
+   COLOUR glacier night ground, ice cyan, one ember orange for the inner fire
+   TYPE Sora display + Inter text
+   LAYOUT laptop: orb left, session panel right; phone: title, orb, start button, settings */
+:root{color-scheme:dark;--bg:#061a24;--bg2:#0a2532;--ink:#e6f6f9;--mute:#8fb3be;--ice:#8fe3ef;--ice2:#3fb7c9;--fire:#ff7a45;--line:#1d4150;--panel:#0b2330}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 80% at 30% 0%,#0d3344 0%,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) max(40px,env(safe-area-inset-bottom)) max(4vw,16px,env(safe-area-inset-left));display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+header{grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font:700 clamp(32px,4vw,44px)/1.05 Sora,sans-serif;letter-spacing:-.02em;margin:0}
+header p{margin:0;color:var(--mute)}
+.stage{position:relative;display:grid;place-items:center;aspect-ratio:1/1;max-height:72svh;width:100%;margin:0 auto}
+.stage svg{position:absolute;inset:0;width:100%;height:100%}
+#core{transform-origin:200px 200px;transform:scale(.55);transition:transform 1.5s cubic-bezier(.45,0,.55,1)}
+#halo{transform-origin:200px 200px;transform:scale(.6);transition:transform 1.5s cubic-bezier(.45,0,.55,1),opacity 1.5s}
+#prog{transition:stroke-dashoffset .4s ease}
+.read{position:relative;text-align:center;pointer-events:none;text-shadow:0 1px 2px #061a24,0 0 18px #061a24cc}
+#phase{font:600 clamp(16px,2vw,19px)/1.2 Sora,sans-serif;color:var(--ice);min-height:1.2em}
+#big{font:700 clamp(56px,11vw,104px)/1 Sora,sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin:6px 0}
+#sub{color:var(--mute);font-size:15px;min-height:1.5em}
+.side{display:grid;gap:16px}
+.panel{background:color-mix(in srgb,var(--panel) 85%,transparent);border:1px solid var(--line);border-radius:18px;padding:18px}
+.panel h2{font:600 18px/1.2 Sora,sans-serif;margin:0 0 12px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+button{font:600 16px/1 Inter,sans-serif;min-height:48px;padding:0 20px;border-radius:999px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ice2)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+button.go{background:var(--fire);border-color:var(--fire);color:#1b0a03;flex:1}
+button.go:hover{filter:brightness(1.08)}
+button.hold{background:var(--ice);border-color:var(--ice);color:#04202a;flex:1}
+button[hidden]{display:none}
+.row{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.2em;align-items:center;gap:10px;padding:6px 0}
+.row label{color:var(--mute);font-size:15px}
+.row output{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+select{font:16px Inter,sans-serif;background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 10px;grid-column:2/4}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:var(--line)}
+input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--ice);margin-top:-8px;border:0}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--ice);border:0}
+.res{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.res li{display:grid;grid-template-columns:5.2em minmax(0,1fr) 3.4em;align-items:center;gap:10px;font-size:15px}
+.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ice2),var(--ice));border-radius:6px}
+.res b{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.res .now i{background:linear-gradient(90deg,#c2552b,var(--fire))}
+.note{font-size:14px;color:var(--mute);margin:10px 0 0}
+.warn{border-color:#5a3a2a;background:#1d1a18}
+.warn p{margin:0;font-size:15px;color:#f3d9cc}
+.warn strong{color:var(--fire)}
+details summary{cursor:pointer;font:600 16px Sora,sans-serif;min-height:32px}
+details ol{margin:8px 0 0;padding-left:1.2em;color:var(--mute);font-size:15px}
+@media(max-width:820px){.wrap{grid-template-columns:minmax(0,1fr)}.stage{max-height:60svh;max-width:520px}}
+@media(prefers-reduced-motion:reduce){#core,#halo{transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Ademsessie</h1>
+    <p>Begeleide ademhaling in Wim Hof-stijl, met stem en muziek</p>
+  </header>
+
+  <section aria-label="Ademhaling">
+    <div class="stage">
+      <svg viewBox="0 0 400 400" aria-hidden="true">
+        <defs>
+          <radialGradient id="gCore" cx="45%" cy="38%" r="65%">
+            <stop offset="0" stop-color="#fff4ea"/><stop offset=".25" stop-color="#ffb184"/><stop offset=".6" stop-color="#ff7a45"/><stop offset="1" stop-color="#9c2f12"/>
+          </radialGradient>
+          <radialGradient id="gHalo" cx="50%" cy="50%" r="50%">
+            <stop offset=".55" stop-color="#8fe3ef" stop-opacity=".0"/><stop offset=".8" stop-color="#8fe3ef" stop-opacity=".18"/><stop offset="1" stop-color="#8fe3ef" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="gIce" cx="40%" cy="30%" r="75%">
+            <stop offset="0" stop-color="#1b5568"/><stop offset="1" stop-color="#082633"/>
+          </radialGradient>
+        </defs>
+        <circle cx="200" cy="200" r="182" fill="url(#gIce)" stroke="#1d4150" stroke-width="1"/>
+        <g id="ticks"></g>
+        <circle id="halo" cx="200" cy="200" r="175" fill="url(#gHalo)"/>
+        <g id="core">
+          <circle cx="200" cy="200" r="120" fill="url(#gCore)" opacity=".95"/>
+          <ellipse cx="170" cy="150" rx="46" ry="26" fill="#fff" opacity=".18" transform="rotate(-25 170 150)"/>
+        </g>
+        <circle cx="200" cy="200" r="190" fill="none" stroke="#163847" stroke-width="6"/>
+        <circle id="prog" cx="200" cy="200" r="190" fill="none" stroke="#8fe3ef" stroke-width="6" stroke-linecap="round" transform="rotate(-90 200 200)"/>
+      </svg>
+      <div class="read">
+        <div id="phase">Klaar om te beginnen</div>
+        <div id="big">3×30</div>
+        <div id="sub">rondes × ademhalingen</div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="side">
+    <div class="panel">
+      <div class="btns">
+        <button class="go" id="start">Start sessie</button>
+        <button class="hold" id="inhale" hidden>Adem in</button>
+        <button id="stop" hidden>Stop</button>
+      </div>
+      <p class="note" id="vwarn" hidden style="color:#ffb184">De stem van je apparaat start niet in deze weergave. Kies bij Stem voor Natuurlijke stem, of controleer of je telefoon niet op stil staat (op een iPhone dempt de stilteschakelaar ook webgeluid) en of het volume omhoog staat. Werkt het nog niet, open deze link dan in Safari of Chrome: sommige app-weergaven blokkeren de stem. De tekst in de cirkel begeleidt je intussen gewoon.</p>
+      <p class="note" id="hint">Tip: zet je geluid aan. Tijdens het vasthouden druk je op <b>Adem in</b> (of de spatiebalk) zodra je moet ademen.</p>
+    </div>
+
+    <div class="panel">
+      <h2>Retentietijden</h2>
+      <ul class="res" id="res"></ul>
+      <p class="note" id="prev"></p>
+    </div>
+
+    <div class="panel">
+      <h2>Instellingen</h2>
+      <div class="row"><label for="rounds">Rondes</label><input type="range" id="rounds" min="1" max="6" value="3"><output id="roundsO">3</output></div>
+      <div class="row"><label for="breaths">Ademhalingen</label><input type="range" id="breaths" min="20" max="50" step="5" value="30"><output id="breathsO">30</output></div>
+      <div class="row"><label for="recov">Herstel vasthouden</label><input type="range" id="recov" min="10" max="20" value="15"><output id="recovO">15 s</output></div>
+      <div class="row"><label for="tempo">Tempo</label><select id="tempo"><option value="slow">Rustig</option><option value="mid" selected>Normaal</option><option value="fast">Snel</option></select></div>
+      <div class="row"><label for="music">Muziek</label><select id="music"><option value="pad">Ambient</option><option value="drum" selected>Ambient met trommel</option><option value="off">Geen muziek</option></select></div>
+      <div class="row"><label for="mvol">Muziekvolume</label><input type="range" id="mvol" min="0" max="100" value="45"><output id="mvolO">45</output></div>
+      <div class="row"><label for="breath">Ademgeluid</label><select id="breath"><option value="on" selected>Aan</option><option value="off">Uit</option></select></div>
+      <div class="row"><label for="voice">Stem</label><select id="voice"><option value="rec" selected>Natuurlijke stem</option><option value="sys">Stem van je apparaat</option><option value="off">Geen stem</option></select></div>
+      <div class="row"><label for="vvol">Stemvolume</label><input type="range" id="vvol" min="0" max="100" value="90"><output id="vvolO">90</output></div>
+      <div class="btns" style="margin-top:6px"><button id="vtest">Test de stem</button></div>
+      <p class="note" id="vnote"></p>
+    </div>
+
+    <div class="panel warn">
+      <p><strong>Veiligheid:</strong> doe dit zittend of liggend, nooit in of bij water, onder de douche of tijdens het rijden. Tintelingen en licht gevoel in het hoofd zijn normaal; voel je je onwel, stop dan. Bij zwangerschap, epilepsie, hart- of vaatproblemen: eerst overleggen met je arts.</p>
+    </div>
+
+    <details class="panel">
+      <summary>Hoe werkt een ronde?</summary>
+      <ol>
+        <li>Diepe ademhalingen: volledig in door buik en borst, ontspannen los. Niet volledig uitademen.</li>
+        <li>Na de laatste: adem in, laat los en houd je adem vast met lege longen, zolang het comfortabel is.</li>
+        <li>Voel je de drang om te ademen: adem diep in en houd 15 seconden vast.</li>
+        <li>Laat los en begin aan de volgende ronde.</li>
+      </ol>
+    </details>
+  </aside>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const TEMPO={slow:[2.2,1.8],mid:[1.7,1.3],fast:[1.25,0.95]};
+const STOP=new Error('stop');
+let ac=null,master=null,musicBus=null,fxBus=null,musicNodes=[],drumTimer=null,bellTimer=null;
+let ctrl=null,running=false,holdResolve=null,results=[],wake=null;
+
+/* ---------- settings ---------- */
+const S={rounds:3,breaths:30,recov:15,tempo:'mid',music:'drum',mvol:45,vvol:90,breath:'on',voice:'rec'};
+try{Object.assign(S,JSON.parse(localStorage.getItem('adem-s')||'{}'))}catch(e){}
+if(!['rec','sys','off'].includes(S.voice))S.voice='rec';
+const save=()=>{try{localStorage.setItem('adem-s',JSON.stringify(S))}catch(e){}};
+const fmtRate=v=>(v/100).toFixed(2).replace(/0$/,'').replace('.',',');
+const outs={rounds:v=>v,breaths:v=>v,recov:v=>v+' s',mvol:v=>v,vvol:v=>v};
+for(const k of Object.keys(S)){const el=$(k);if(!el)continue;el.value=S[k];
+  el.addEventListener('input',()=>{S[k]=el.type==='range'?+el.value:el.value;if(outs[k])$(k+'O').textContent=outs[k](S[k]);save();
+    if(k==='vvol'&&voiceBus)voiceBus.gain.setTargetAtTime(S.vvol/100*1.4,ac.currentTime,.1);
+    if(k==='mvol'&&musicBus)musicBus.gain.setTargetAtTime(S.mvol/100*.5,ac.currentTime,.2);
+    if(k==='music'&&running){stopMusic();startMusic()}
+    if(!running)idle()});
+  if(outs[k])$(k+'O').textContent=outs[k](S[k]);}
+
+/* ---------- voice: recorded clips first, system voice as fallback ---------- */
+const T={welcome:'Welkom. Ga comfortabel zitten of liggen, en sluit je ogen als je wilt. Ontspan je schouders en je kaak.',
+intro:'Adem volledig in, door de buik en dan de borst. En laat het los, zonder te forceren.',
+r1:'Daar gaan we. Ronde één.',r2:'Ronde twee. Adem weer diep in, en laat los.',r3:'Ronde drie. Adem weer diep in, en laat los.',
+r4:'Ronde vier. Adem weer diep in, en laat los.',r5:'Ronde vijf. Adem weer diep in, en laat los.',r6:'Ronde zes. Adem weer diep in, en laat los.',
+bin:'Adem rustig in, helemaal vol.',bout:'En laat het weer los.',half:'Halverwege. Blijf diep ademen.',five:'Nog vijf keer.',last:'Laatste keer. Volledig in.',
+hold:'En laat los. Houd je adem vast.',t30:'Dertig seconden.',t60:'Eén minuut.',t90:'Anderhalve minuut.',t120:'Twee minuten.',t150:'Twee minuten dertig.',
+t180:'Je zit op drie minuten.',t210:'Drie minuten dertig.',t240:'Je zit op vier minuten.',t270:'Vier minuten dertig.',t300:'Vijf minuten.',
+recin:'Adem diep in. En houd vast.',count:'Nog drie, twee, één.',recout:'En laat los. Adem rustig uit.',
+end:'Goed gedaan. Adem rustig door in je eigen tempo, en neem even de tijd om te voelen hoe je lichaam zich nu voelt.',
+test:'Hallo. Ik ben je ademcoach. Hoor je mij goed?'};
+const raw={},bufs={};let voiceBus=null,curSrc=[];
+for(const k of Object.keys(T))raw[k]=fetch('voice/'+k+'.mp3').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
+async function getBuf(k){if(bufs[k]!==undefined)return bufs[k];const ab=await raw[k];
+  try{bufs[k]=ab?await ac.decodeAudioData(ab.slice(0)):null}catch(e){bufs[k]=null}return bufs[k]}
+function decodeAll(){for(const k of Object.keys(T))getBuf(k)}
+let voices=[];
+function loadVoices(){if('speechSynthesis' in window)voices=speechSynthesis.getVoices()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+let speechOk=false;
+function checkSpeech(){setTimeout(()=>{if(!speechOk&&S.voice==='sys')$('vwarn').hidden=false},5000)}
+function speak(text,wait){
+  if(!('speechSynthesis' in window))return Promise.resolve();
+  return new Promise(res=>{
+    const u=new SpeechSynthesisUtterance(text);
+    const v=voices.find(v=>/^nl/i.test(v.lang));if(v){u.voice=v;u.lang=v.lang}else u.lang='nl-NL';
+    u.rate=.9;u.pitch=.95;
+    const t=setTimeout(res,text.length*100+1800);
+    u.onend=u.onerror=()=>{clearTimeout(t);if(musicBus&&!speechSynthesis.pending)duck(false);res()};
+    u.onstart=()=>{speechOk=true;$('vwarn').hidden=true};
+    if(musicBus)duck(true);
+    try{speechSynthesis.resume()}catch(e){}
+    speechSynthesis.speak(u);
+    if(!wait)res();
+  });
+}
+function clip(buf,wait){
+  return new Promise(res=>{
+    const src=ac.createBufferSource();src.buffer=buf;src.connect(voiceBus);curSrc.push(src);
+    duck(true);
+    src.onended=()=>{curSrc=curSrc.filter(x=>x!==src);if(!curSrc.length)duck(false);res()};
+    src.start();if(!wait)res();
+  });
+}
+async function say(key,{wait=true}={}){
+  if(S.voice==='off'||!T[key])return;
+  if(S.voice==='rec'&&ac){const b=await getBuf(key);if(b)return clip(b,wait);if(/^t\d/.test(key))return}
+  return speak(T[key],wait);
+}
+function hush(){curSrc.forEach(x=>{try{x.stop()}catch(e){}});curSrc=[];if('speechSynthesis' in window)speechSynthesis.cancel()}
+function duck(on){musicBus.gain.setTargetAtTime((S.mvol/100*.5)*(on?.55:1),ac.currentTime,.25)}
+
+/* ---------- audio: ambient pad, drum, bells, breath ---------- */
+function initAudio(){
+  if(ac)return;
+  ac=new (window.AudioContext||window.webkitAudioContext)();
+  master=ac.createGain();master.gain.value=.9;
+  const comp=ac.createDynamicsCompressor();master.connect(comp).connect(ac.destination);
+  const rev=ac.createConvolver();rev.buffer=impulse(4.5);
+  const revG=ac.createGain();revG.gain.value=.55;rev.connect(revG).connect(master);
+  musicBus=ac.createGain();musicBus.gain.value=S.mvol/100*.5;musicBus.connect(master);musicBus.connect(rev);
+  fxBus=ac.createGain();fxBus.gain.value=.5;fxBus.connect(master);
+  voiceBus=ac.createGain();voiceBus.gain.value=S.vvol/100*1.4;voiceBus.connect(master);
+  const vr=ac.createGain();vr.gain.value=.12;voiceBus.connect(vr).connect(rev);
+  decodeAll();
+}
+function impulse(sec){const n=ac.sampleRate*sec,b=ac.createBuffer(2,n,ac.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.6)}return b}
+function noiseBuf(){const n=ac.sampleRate*2,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;l=(l+.02*w)/1.02;d[i]=l*3.5}return b}
+function startMusic(){
+  if(S.music==='off'||!ac)return;
+  const t=ac.currentTime;
+  const out=ac.createGain();out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(1,t+6);out.connect(musicBus);
+  const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;lp.Q.value=.6;lp.connect(out);
+  const lfo=ac.createOscillator(),lfoG=ac.createGain();lfo.frequency.value=.05;lfoG.gain.value=450;lfo.connect(lfoG).connect(lp.frequency);lfo.start();
+  const notes=[73.42,110,146.83,164.81,220,277.18];
+  const nodes=[out,lfo];
+  notes.forEach((f,i)=>{for(const det of[-6,6]){
+    const o=ac.createOscillator();o.type=i<2?'sine':'triangle';o.frequency.value=f;o.detune.value=det;
+    const g=ac.createGain();g.gain.value=(i<2?.16:.06);
+    const tl=ac.createOscillator(),tg=ac.createGain();tl.frequency.value=.03+i*.017;tg.gain.value=g.gain.value*.7;tl.connect(tg).connect(g.gain);tl.start();
+    o.connect(g).connect(lp);o.start();nodes.push(o,tl);}});
+  const nz=ac.createBufferSource();nz.buffer=noiseBuf();nz.loop=true;const nf=ac.createBiquadFilter();nf.type='bandpass';nf.frequency.value=500;nf.Q.value=.4;const ng=ac.createGain();ng.gain.value=.05;nz.connect(nf).connect(ng).connect(out);nz.start();nodes.push(nz);
+  musicNodes=nodes;
+  const scale=[587.33,659.25,739.99,880,987.77,1174.66];
+  const bell=()=>{if(!ac)return;const f=scale[Math.random()*scale.length|0],t=ac.currentTime;
+    for(const [m,a] of [[1,.07],[2.76,.02]]){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f*m;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+4);o.connect(g).connect(out);o.start(t);o.stop(t+4.1)}
+    bellTimer=setTimeout(bell,5000+Math.random()*7000)};
+  bellTimer=setTimeout(bell,4000);
+  if(S.music==='drum'){
+    const beat=()=>{const t=ac.currentTime;[[0,1],[.32,.55]].forEach(([d,a])=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(95,t+d);o.frequency.exponentialRampToValueAtTime(48,t+d+.35);g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.55*a,t+d+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d+.9);o.connect(g).connect(out);o.start(t+d);o.stop(t+d+1)});
+      drumTimer=setTimeout(beat,1500)};
+    drumTimer=setTimeout(beat,3000);
+  }
+}
+function stopMusic(){clearTimeout(drumTimer);clearTimeout(bellTimer);const t=ac?ac.currentTime:0;const out=musicNodes[0];if(out){out.gain.cancelScheduledValues(t);out.gain.setTargetAtTime(0,t,.8)}
+  const old=musicNodes;musicNodes=[];setTimeout(()=>{old.forEach(n=>{try{n.stop&&n.stop();n.disconnect()}catch(e){}})},4000)}
+function breathSound(inhale,dur){
+  if(S.breath!=='on'||!ac)return;
+  const t=ac.currentTime,src=ac.createBufferSource();src.buffer=noiseBuf();
+  const f=ac.createBiquadFilter();f.type='bandpass';f.Q.value=.9;
+  f.frequency.setValueAtTime(inhale?500:1100,t);f.frequency.linearRampToValueAtTime(inhale?1300:450,t+dur);
+  const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(inhale?.22:.18,t+dur*.35);g.gain.linearRampToValueAtTime(0,t+dur*.98);
+  src.connect(f).connect(g).connect(fxBus);src.start(t);src.stop(t+dur);
+}
+function chime(){if(!ac)return;const t=ac.currentTime;[523.25,783.99].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,t+i*.12);g.gain.linearRampToValueAtTime(.12,t+i*.12+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i*.12+2.5);o.connect(g).connect(fxBus);o.start(t+i*.12);o.stop(t+3)})}
+
+/* ---------- visuals ---------- */
+const C=2*Math.PI*190;$('prog').style.strokeDasharray=C;
+function prog(p){$('prog').style.strokeDashoffset=C*(1-Math.max(0,Math.min(1,p)))}
+function orb(scale,dur,haloOp=1){for(const id of['core','halo']){const el=$(id);el.style.transitionDuration=dur+'s';el.style.transform=`scale(${id==='core'?scale:scale+.08})`}$('halo').style.opacity=haloOp}
+function show(phase,big,sub=''){$('phase').textContent=phase;$('big').textContent=big;$('sub').textContent=sub}
+$('ticks').innerHTML=Array.from({length:60},(_,i)=>{const a=i/60*Math.PI*2,r1=i%5?172:166;return `<line x1="${200+Math.sin(a)*r1}" y1="${200-Math.cos(a)*r1}" x2="${200+Math.sin(a)*178}" y2="${200-Math.cos(a)*178}" stroke="#2a5a6a" stroke-width="${i%5?1:2}"/>`}).join('');
+const mmss=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+function renderRes(){
+  const max=Math.max(120,...results.map(r=>r.t||0));
+  const rows=Array.from({length:S.rounds},(_,i)=>{const r=results[i];const live=r&&r.live;
+    return `<li class="${live?'now':''}"><span>Ronde ${i+1}</span><span class="bar"><i style="width:${r?Math.min(100,r.t/max*100):0}%"></i></span><b>${r?mmss(r.t):'–'}</b></li>`});
+  $('res').innerHTML=rows.join('');
+}
+function renderPrev(){
+  let h=[];try{h=JSON.parse(localStorage.getItem('adem-h')||'[]')}catch(e){}
+  if(!h.length){$('prev').textContent='Je tijden worden op dit apparaat bewaard.';return}
+  const last=h[h.length-1],best=Math.max(...h.flatMap(x=>x.t));
+  $('prev').textContent=`Vorige sessie (${last.d}): ${last.t.map(mmss).join(' · ')}. Langste ooit: ${mmss(best)}.`;
+}
+function idle(){show('Klaar om te beginnen',`${S.rounds}×${S.breaths}`,'rondes × ademhalingen');orb(.55,1.2);prog(0);renderRes()}
+
+/* ---------- session ---------- */
+function wait(ms,sig){return new Promise((res,rej)=>{if(sig.aborted)return rej(STOP);const t=setTimeout(res,ms);sig.addEventListener('abort',()=>{clearTimeout(t);rej(STOP)},{once:true})})}
+function guard(p,sig){return Promise.race([p,new Promise((_,rej)=>{if(sig.aborted)rej(STOP);sig.addEventListener('abort',()=>rej(STOP),{once:true})})])}
+
+async function run(){
+  const sig=ctrl.signal,[tin,tout]=TEMPO[S.tempo];
+  results=[];renderRes();
+  show('Even voorbereiden','…','Zit of lig comfortabel');
+  await guard(firstSay,sig);
+  await wait(1200,sig);
+  await guard(say('intro'),sig);
+  for(let r=0;r<S.rounds;r++){
+    show(`Ronde ${r+1} van ${S.rounds}`,'0','Diepe ademhalingen');prog(0);chime();
+    await guard(say('r'+(r+1)),sig);
+    for(let i=1;i<=S.breaths;i++){
+      const last=i===S.breaths;
+      $('phase').textContent=`Ronde ${r+1} van ${S.rounds}`;$('big').textContent=i;$('sub').textContent='Adem in';
+      orb(1,tin);breathSound(true,tin);prog(i/S.breaths);
+      if(i===1)say('bin',{wait:false});
+      if(i===Math.round(S.breaths/2))say('half',{wait:false});
+      if(i===S.breaths-4)say('five',{wait:false});
+      if(last){await guard(say('last'),sig);orb(1,.4)}
+      await wait(last?Math.max(0,tin*1000-1500):tin*1000,sig);
+      $('sub').textContent='Laat los';orb(last?.4:.62,tout);breathSound(false,last?tout*1.4:tout);
+      if(i===1)say('bout',{wait:false});
+      await wait(tout*1000*(last?1.4:1),sig);
+    }
+    /* retention */
+    await guard(say('hold'),sig);
+    $('inhale').hidden=false;$('inhale').focus();
+    const t0=performance.now();let spoken=0;
+    show('Houd vast','0:00','Druk op Adem in zodra je moet ademen');orb(.4,2,.3);
+    results[r]={t:0,live:true};renderRes();
+    const tick=setInterval(()=>{const s=(performance.now()-t0)/1000;$('big').textContent=mmss(s);prog((s%60)/60);results[r].t=s;renderRes();
+      const k=Math.floor(s/30);if(k>spoken){spoken=k;say('t'+k*30,{wait:false})}},250);
+    try{await guard(new Promise(res=>{holdResolve=res}),sig)}finally{clearInterval(tick);holdResolve=null;$('inhale').hidden=true}
+    const held=(performance.now()-t0)/1000;results[r]={t:held};renderRes();
+    hush();
+    /* recovery */
+    show('Herstel','Adem in','Diep in en vasthouden');orb(1.05,1.6,1);breathSound(true,1.8);
+    await guard(say('recin'),sig);
+    for(let s=S.recov;s>0;s--){$('big').textContent=s;$('sub').textContent='Vasthouden, druk zacht naar je hoofd';prog(s/S.recov);
+      if(s===3)say('count',{wait:false});await wait(1000,sig)}
+    show('Herstel','Los','Adem rustig uit');orb(.55,3);breathSound(false,3);prog(0);
+    await guard(say('recout'),sig);
+    await wait(1500,sig);
+  }
+  chime();
+  show('Klaar','✓',`Langste: ${mmss(Math.max(...results.map(x=>x.t)))}`);orb(.6,4);
+  await guard(say('end'),sig);
+  try{const h=JSON.parse(localStorage.getItem('adem-h')||'[]');const d=new Date();
+    h.push({d:d.toLocaleDateString('nl-NL',{day:'numeric',month:'short'}),t:results.map(x=>Math.round(x.t))});localStorage.setItem('adem-h',JSON.stringify(h.slice(-30)))}catch(e){}
+  renderPrev();
+}
+
+let firstSay=null;
+async function start(){
+  initAudio();hush();
+  const rs=ac.resume().catch(()=>{});
+  if(S.voice==='sys'){firstSay=say('welcome');checkSpeech()}else{await rs;firstSay=say('welcome')}
+  try{wake=await navigator.wakeLock?.request('screen')}catch(e){}
+  running=true;ctrl=new AbortController();
+  $('start').hidden=true;$('stop').hidden=false;$('hint').hidden=true;
+  startMusic();
+  try{await run()}catch(e){if(e!==STOP)console.error(e)}
+  finish();
+}
+function finish(){
+  running=false;stopMusic();
+  $('start').hidden=false;$('start').textContent='Nieuwe sessie';$('stop').hidden=true;$('inhale').hidden=true;$('hint').hidden=false;
+  try{wake&&wake.release()}catch(e){}wake=null;
+}
+function stop(){if(ctrl)ctrl.abort();hush();show('Gestopt','–','Adem rustig door');orb(.55,2);prog(0)}
+$('start').addEventListener('click',start);
+document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&running){try{wake=await navigator.wakeLock?.request('screen')}catch(e){}}});
+$('vtest').addEventListener('click',()=>{initAudio();hush();
+  if(S.voice==='sys'){say('test');checkSpeech()}else ac.resume().then(()=>say('test'),()=>{})});
+$('stop').addEventListener('click',stop);
+$('inhale').addEventListener('click',()=>holdResolve&&holdResolve());
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&holdResolve){e.preventDefault();holdResolve()}});
+idle();renderPrev();
+}
+</script>
+<script>
+if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+</script>
+</body>
+</html>
